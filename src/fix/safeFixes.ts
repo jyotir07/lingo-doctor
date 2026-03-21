@@ -19,14 +19,18 @@ const CHAR_MAP: Record<string, string> = {
 function pseudoTranslate(text: string): string {
   // Preserve interpolation tokens like {{name}}, {count}, %{name}
   const tokens: string[] = [];
-  const stripped = text.replace(/(\{\{?\w+\}?\}|%\{\w+\})/g, (match) => {
+  const stripped = text.replace(/(\{\{\w+\}\}|\{\w+\}|%\{\w+\})/g, (match) => {
     tokens.push(match);
     return `__TOKEN_${tokens.length - 1}__`;
   });
 
+  // Replace vowels but skip token placeholders
   const converted = stripped.replace(
-    /[aeiouAEIOU]/g,
-    (ch) => CHAR_MAP[ch] || ch
+    /__TOKEN_\d+__|[aeiouAEIOU]/g,
+    (match) => {
+      if (match.startsWith("__TOKEN_")) return match;
+      return CHAR_MAP[match] || match;
+    }
   );
   let result = `[${converted}]`;
 
