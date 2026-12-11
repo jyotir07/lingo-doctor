@@ -32,41 +32,11 @@ export async function run(options: CLIOptions): Promise<void> {
     if (parsedConfig) {
       targetLocaleCount = parsedConfig.locale.targets.length;
 
-      const { diagnostics: keyDiags, keyIssues } = await checkKeys(
-        parsedConfig,
-        projectRoot
-      );
+      const { diagnostics: keyDiags, keyIssues, sourceKeyCount } =
+        await checkKeys(parsedConfig, projectRoot);
       allDiagnostics.push(...keyDiags);
       allKeyIssues = keyIssues;
-
-      // Count source keys for scoring
-      const sourceKeySet = new Set(
-        keyIssues
-          .filter((i) => i.type === "missing")
-          .map((i) => i.key)
-      );
-      // Also count keys that are present (from pass diagnostics)
-      // Use a simple heuristic: missing + existing in any target
-      totalSourceKeys = sourceKeySet.size;
-
-      // Better: count from diagnostics info
-      // The actual source key count comes from checking all unique keys in source locale
-      // We approximate from the key issues and diagnostic messages
-      const countMatch = keyDiags
-        .find((d) => d.id === "keys.missing")
-        ?.message.match(/(\d+) keys missing/);
-
-      // Recalculate from available data
-      const allKeysFromIssues = new Set<string>();
-      for (const issue of keyIssues) {
-        allKeysFromIssues.add(issue.key);
-      }
-      totalSourceKeys = Math.max(totalSourceKeys, allKeysFromIssues.size);
-
-      // If no issues at all, get count from the fact that everything passed
-      if (totalSourceKeys === 0) {
-        totalSourceKeys = 1; // Avoid division by zero, score will be perfect
-      }
+      totalSourceKeys = sourceKeyCount;
     }
 
     spinner.stop();
