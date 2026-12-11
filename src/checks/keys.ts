@@ -237,7 +237,11 @@ async function findDeadKeys(
 export async function checkKeys(
   config: LingoConfig,
   projectRoot: string
-): Promise<{ diagnostics: DiagnosticItem[]; keyIssues: KeyIssue[] }> {
+): Promise<{
+  diagnostics: DiagnosticItem[];
+  keyIssues: KeyIssue[];
+  sourceKeyCount: number;
+}> {
   const diagnostics: DiagnosticItem[] = [];
   const keyIssues: KeyIssue[] = [];
 
@@ -252,7 +256,7 @@ export async function checkKeys(
       message: "No locale files found matching config patterns",
       fixable: true,
     });
-    return { diagnostics, keyIssues };
+    return { diagnostics, keyIssues, sourceKeyCount: 0 };
   }
 
   const sourceData = allData.filter((d) => d.locale === config.locale.source);
@@ -373,5 +377,5 @@ export async function checkKeys(
     });
   }
 
-  return { diagnostics, keyIssues };
+  return { diagnostics, keyIssues, sourceKeyCount: allUniqueKeys.size };
 }
